@@ -1,70 +1,61 @@
-# Sales-Analysis
-Analyzed a large sales dataset using Power BI to identify trends, top-selling products, and key revenue metrics. Performed data cleaning and transformation, created visualizations like line charts and tree maps, and calculated total sales, profit margins, and sales quantities to support data-driven business decisions.
+# Sales Analysis
 
-# Sales Products Technology Dataset (USA, 2019)
+A Power BI portfolio report for descriptive sales, quantity and price comparisons by product, city and time. Revenue is not profit, and clock time is not working duration. This repository does not establish customer demographics, marketing return, business causality or a company-specific decline.
 
-## Dataset Description
+## Deliverables and status
 
-This dataset contains comprehensive sales data for technology products in the United States for the year 2019. It consists of 185,950 records, capturing detailed information about customers, products, revenue, profit, and various geographical and temporal dimensions. This dataset is ideal for data analysis, machine learning, and business intelligence projects.
+- `Dashboard .pbix`: existing four-page report. The former **Sum Hours** card now counts nonblank Order ID rows as **Order lines**, not distinct orders. The former clock-hour-sum chart on the Quarter page now groups **SUM(Sales)** by the **Hour** category (0–23), sorted by hour. Design queries, execution queries and transform metadata were corrected together.
+- `Sales Report Presentation.pptx`: existing 12-slide deck, with text corrections only. Goals and recommendations no longer assert profit, marketing return or causal effects. Slide 10 explicitly rejects the **archived invalid clock-hour-sum chart**; it is not a current result. Other chart images remain historical screenshots, not newly computed evidence.
+- `tests/test_artifacts.py`: offline ZIP/CRC, XML, binding, metadata, member-preservation and presentation-relationship regressions.
+- `docs/VALIDATION.md`: metric definitions, sanitized query expressions, provenance gaps and native acceptance steps.
 
-### Key Features:
+Native model loading and boolean aggregate-expression smoke checks passed using the installed Power BI Desktop engine. **Report visual reopening/rendering, source refresh, independently reconciled totals and refreshed figures are NOT verified.** These narrow queries use the preserved imported snapshot, not a new source refresh. The imported `DataModel` and all non-layout PBIX members remain byte-identical to the original. See the validation document for the precise native-tool limits.
 
-- **Records**: 185,950
-- **Time Period**: Year 2019
-- **Geography**: United States (Cities and States)
+PowerPoint successfully opened the edited deck and exported slides 4–11 for local visual inspection. This validates that deck's native opening/rendering, **not** its historical numbers, Power BI calculations, data rights or source refresh. No new business result or interactive demo is claimed.
 
-### Data Fields:
+## Metric dictionary and grain
 
-1. **Order Information**:
-    - **Order ID**: Unique identifier for each order
-    - **Order Date**: Date and time when the order was placed
-    - **Hour**: Hour of the day when the order was placed
+Intended grain: one sales order **line**, not necessarily one unique order, customer or time interval. `Order ID` can repeat across products; counting its nonblank rows is not a distinct-order count.
 
-2. **Product Information**:
-    - **Product**: Name of the product
-    - **Quantity Ordered**: Number of units ordered
-    - **Price Each**: Price of each unit
-    - **Sales**: Total sales amount for each transaction (calculated as Quantity Ordered * Price Each)
+| Field / metric | Definition and unit | Interpretation limit |
+| --- | --- | --- |
+| `Order ID` / Order lines | Nonblank ID count (`Function: 5`, CountNonNull) | Missing IDs are excluded; duplicate IDs can represent multiple lines |
+| `Order Date`, `Month`, `Hour` | Recorded order timestamp, month label and clock-hour category | Timezone, complete date coverage and extraction steps require source/model review |
+| Revenue by order hour | `SUM('Sales Data'[Sales])` grouped by unsummed `'Sales Data'[Hour]` | Currency unverified; not opening hours, labor hours, exposure or a causal effect |
+| `Quantity Ordered` | Units on an order line; sum gives units ordered | Not unique orders or profit |
+| `Price Each` | Recorded unit price; average is an unweighted average of line prices | Not quantity-weighted realized price, margin or demand elasticity |
+| `Sales` | Source sales amount; intended line calculation is quantity × unit price | Transformation, discounts/returns/tax and currency are not independently reconciled |
+| Average sales by day of month | Average line `Sales` grouped by day-of-month label | Not total daily revenue or a continuous daily time series |
+| `Product`, `City` | Source product and city categories | Not customer demographic attributes |
+| `Purchase Address` | Address-level source field in an existing report map | Potentially sensitive; hidden visuals do not remove imported records |
 
-3. **Geographical Information**:
-    - **Purchase Address**: Full address where the product was shipped
-    - **City**: City where the transaction occurred
-    - **State**: State where the transaction occurred (extracted from the Purchase Address)
+The original README described USA technology sales for 2019 and a specific row count. Those are historical descriptions, **not independently refreshed coverage or count checks**. They are not repeated here as validated results. A treemap in the exposed layout uses **standard deviation of Sales**, despite a stale `Sum(...)` alias; it must not be interpreted as total revenue. Other untouched visuals/filters require review, not blanket certification.
 
-4. **Temporal Information**:
-    - **Month**: Month of the transaction (extracted from the Order Date)
+## Sources, rights and publication gate
 
-### Usage:
+On December 2, 2026, the owner expressly confirmed the right to publish the existing Employee and Sales artifacts, including personal/customer data if real, as recorded in the workspace authorization addendum and spec. This owner decision is **not pending**; it is not independently verified provenance, a license grant, proof of synthetic data or a privacy certification. Original publisher/URL, acquisition date, independent dataset/media-license or permission evidence, real-versus-synthetic status and any anonymization process remain **unknown**. No claim that the data are Amazon's, synthetic, anonymized or freely redistributable is made. A repository/code license would not automatically cover the dataset, chart images or other presentation media.
 
-This dataset can be used for a variety of purposes, including but not limited to:
-- **Sales Analysis**: Identify sales trends and patterns across different regions and time periods.
-- **Customer Segmentation**: Segment customers based on their purchasing behavior and demographics.
-- **Market Basket Analysis**: Determine which products are frequently bought together.
-- **Revenue and Profit Analysis**: Analyze revenue and profit margins across different products and regions.
-- **Forecasting**: Build predictive models to forecast future sales and revenue.
+Known chain: the PBIX layout binds to a table named `Sales Data`; the opaque imported model is embedded in `Dashboard .pbix`; the PPTX contains historical chart images. No raw source file is supplied in this checkout. The full Power Query/DAX/relationship definitions, original file paths, complete transformation lineage, refresh credentials and last successful refresh are not established by the report layout. See [the validation contract](docs/VALIDATION.md).
 
-### Sample Data:
+Address examples have been removed from this README. Existing imported data and media were preserved, **not sanitized or independently certified for rights/privacy**. Owner authorization for the existing artifacts is recorded; coordinator publication and fresh Critic confirmation remain separate gates. Inspect embedded records/media and separately review any new/minimized public copy. No person-level records or new original data extracts are needed to demonstrate the correction. Native report pages/interactions, refresh and numerical reconciliation remain unverified.
 
-Below is a preview of the dataset:
+## Current work versus possible extensions
 
-| Order ID | Product               | Quantity Ordered | Price Each | Order Date          | Purchase Address                     | Month | Sales  | City           | Hour |
-|----------|-----------------------|------------------|------------|---------------------|--------------------------------------|-------|--------|----------------|------|
-| 295665   | Macbook Pro Laptop    | 1                | 1700.00    | 2019-12-30 00:01:00 | 136 Church St, New York City, NY 10001 | 12    | 1700.00| New York City  | 0    |
-| 295666   | LG Washing Machine    | 1                | 600.00     | 2019-12-29 07:03:00 | 562 2nd St, New York City, NY 10001    | 12    | 600.00 | New York City  | 7    |
-| 295667   | USB-C Charging Cable  | 1                | 11.95      | 2019-12-12 18:21:00 | 277 Main St, New York City, NY 10001   | 12    | 11.95  | New York City  | 18   |
-| 295668   | 27in FHD Monitor      | 1                | 149.99     | 2019-12-22 15:13:00 | 410 6th St, San Francisco, CA 94016    | 12    | 149.99 | San Francisco  | 15   |
-| 295669   | USB-C Charging Cable  | 1                | 11.95      | 2019-12-18 12:38:00 | 43 Hill St, Atlanta, GA 30301          | 12    | 11.95  | Atlanta        | 12   |
+Current report definitions support descriptive revenue/quantity/price comparisons. Profit/margin analysis needs authorized cost, discount, tax and return inputs; staffing recommendations need actual exposure, shift and cost data. Retention, customer segmentation, forecasting, market-basket analysis and marketing attribution are not validated deliverables here. Seasonal and payday explanations are hypotheses requiring additional evidence, not findings from these charts.
 
+## Reproduce the offline checks
 
-# Fetures
-Interactive Data Visualization: Visualize sales data through dynamic charts and graphs.
-Filter and Search: Easily filter data by date, product category, region, and more.
-Sales Trends: Analyze sales trends over time to make informed decisions.
-Customer Insights: Gain insights into customer demographics.
-Product Performance: Evaluate the performance of different product categories.
-Export Data: Download selected data for further analysis.
+Python 3.10+ and Git are required, including the pinned original commit in Git history. No Power BI SDK or Office installation is needed for these **package-only** checks:
 
-# Author 
+```powershell
+python -m venv .venv-bi
+./.venv-bi/Scripts/python.exe -m pip install -r requirements-validation.txt
+./.venv-bi/Scripts/python.exe -I -B -m unittest discover -s tests -v
+```
+
+Tests compare every package member with commit `7af91a7223f254d2db43299e00029ef3c5e3685f`. They parse XML with defusedxml, do not run macros or decode the model, and make no source/network requests. ZIP integrity is not a native reopen/refresh or numerical-reconciliation pass. Follow the [manual native checks](docs/VALIDATION.md) before interpreting the corrected visual.
+
+## Author
 Beltagy Mohamed
 
 ## Connect with me
